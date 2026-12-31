@@ -4,6 +4,7 @@ A two-team game board: twenty wrapped gifts in the snow, a clue in each. Live at
 
 Pick a gift, read the clue, click for the answer, then say who got it. Points go to that team and the turn passes.
 A right answer lights more of that team's tree and leaves their bauble on the shelf. A wrong answer costs nothing.
+The Graphics button switches between auto, lite (faster, what TVs get), plain (no 3D) and high.
 Undo takes back the last score. The minus and plus on a plaque fix a score by hand. A refresh keeps the game.
 Keys: arrows and Enter pick a gift, Space shows the answer, Y or N scores it.
 

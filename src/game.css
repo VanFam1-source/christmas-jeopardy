@@ -9,10 +9,10 @@ body { color: var(--cream); font: 500 18px/1.4 "Instrument Sans", system-ui, san
 button, input { font: inherit; color: inherit; } button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgb(3 7 22 / .55)); }
+#stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; display: block; }
+body::after { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgb(3 7 22 / .55)); }
 
-#intro { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: max(5vh, 20px) 24px; text-align: center; transition: opacity .5s, transform .9s cubic-bezier(.5, 0, .9, .5); }
+#intro { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: max(5vh, 20px) 24px; text-align: center; transition: opacity .5s, transform .9s cubic-bezier(.5, 0, .9, .5); }
 #intro.off { opacity: 0; transform: translateY(-14vh); pointer-events: none; }
 h1 { font: 400 clamp(60px, min(13.5vw, 23vh), 260px)/.86 "Rozha One", serif; letter-spacing: -.015em; background: linear-gradient(#fff8e2 12%, #f5cf78 48%, #cf9235 56%, #ffe6a8 92%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .03em .02em rgb(40 14 0 / .7)) drop-shadow(0 0 .25em rgb(255 190 90 / .28)); padding: .06em .08em .12em; }
 .names { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; margin-top: 2.5vh; }
@@ -40,18 +40,18 @@ h1 { font: 400 clamp(60px, min(13.5vw, 23vh), 260px)/.86 "Rozha One", serif; let
 #tools { position: fixed; z-index: 2; top: 1.4vh; right: 1vw; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 #tools button { padding: 5px 10px; font-size: max(13px, calc(var(--u) * 1)); color: rgb(251 241 217 / .78); border-radius: 4px; } #tools button:hover { color: #fff; background: rgb(255 255 255 / .12); }
 
-#clue { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; }
+#clue { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 5; display: grid; place-items: center; }
 .card { position: relative; width: min(94vw, calc(var(--u) * 61)); height: min(80vh, calc(var(--u) * 41)); animation: pop .55s cubic-bezier(.2, 1.1, .4, 1) both; }
 @keyframes pop { from { opacity: 0; scale: .25; rotate: x 50deg; } }
 #clue.out .card { transition: opacity .3s, scale .3s; opacity: 0; scale: .8; }
-.face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--u) * 2.4) calc(var(--u) * 3); border-radius: calc(var(--u) * .7); box-shadow: 0 3vh 9vh rgb(0 0 0 / .55); transform: perspective(2200px) rotateY(0); }
+.face { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; padding: calc(var(--u) * 2.4) calc(var(--u) * 3); border-radius: calc(var(--u) * .7); box-shadow: 0 3vh 9vh rgb(0 0 0 / .55); transform: perspective(2200px) rotateY(0); }
 /* each side turns through the edge on its own, so nothing depends on nested 3D */
 .back, .flip .front { visibility: hidden; pointer-events: none; }
 .flip .back { visibility: visible; pointer-events: auto; animation: turn-in .36s .24s cubic-bezier(.1, .7, .3, 1) backwards; }
 .flip .front { animation: turn-out .24s cubic-bezier(.6, 0, .9, .5); }
 @keyframes turn-out { from { visibility: visible; } to { visibility: visible; transform: perspective(2200px) rotateY(90deg); } }
 @keyframes turn-in { from { transform: perspective(2200px) rotateY(-90deg); } }
-.face::before { content: ""; position: absolute; inset: calc(var(--u) * .9); border: 2px solid; border-radius: calc(var(--u) * .3); pointer-events: none; }
+.face::before { content: ""; position: absolute; top: calc(var(--u) * .9); right: calc(var(--u) * .9); bottom: calc(var(--u) * .9); left: calc(var(--u) * .9); border: 2px solid; border-radius: calc(var(--u) * .3); pointer-events: none; }
 .front { color: var(--ink); background: radial-gradient(ellipse at 50% 35%, #fffaf0, #f6e8ca 75%, #ead5a8); cursor: pointer; } .front::before { border-color: #c49a4a; }
 .back { color: var(--cream); background: radial-gradient(ellipse at 50% 30%, #b3172b, #85091b 75%, #640413); } .back::before { border-color: #e2b45c; }
 .face header { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font: 400 calc(var(--u) * 2.3)/1.1 "Rozha One", serif; }
@@ -68,7 +68,7 @@ h1 { font: 400 clamp(60px, min(13.5vw, 23vh), 260px)/.86 "Rozha One", serif; let
 .yes { color: #3a1503; background: linear-gradient(#ffe7a9, #e9b04c); } .no { background: rgb(40 0 8 / .5); box-shadow: inset 0 0 0 2px rgb(255 220 210 / .55); }
 .steal { margin-top: calc(var(--u) * .6); padding: 6px 14px; font-size: max(14px, calc(var(--u) * 1.3)); color: #ffdcd2; text-decoration: underline; text-underline-offset: 4px; }
 
-#end { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 50%, rgb(4 9 28 / .82) 20%, rgb(4 9 28 / .25) 75%); animation: fade .8s both; } @keyframes fade { from { opacity: 0; } }
+#end { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 50%, rgb(4 9 28 / .82) 20%, rgb(4 9 28 / .25) 75%); animation: fade .8s both; } @keyframes fade { from { opacity: 0; } }
 #won { max-width: 62vw; font: 400 clamp(52px, calc(var(--u) * 9), 220px)/.95 "Rozha One", serif; color: var(--gold); text-wrap: balance; overflow-wrap: anywhere; } #final { margin-top: 2.5vh; font-size: max(20px, calc(var(--u) * 2.2)); }
 
 /* no 3D available: the same buttons become a plain board */

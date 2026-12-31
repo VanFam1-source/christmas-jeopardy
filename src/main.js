@@ -5,6 +5,7 @@ import { sfx, wake, setSound } from './sound.js';
 const $ = s => document.querySelector(s), SAVE = 'christmas-jeopardy-1', wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, money = n => (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US');
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, save = () => { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch { /* private window */ } };
+const MODES = ['auto', 'lite', 'plain', 'high'], mode = MODES.includes(read('cj-gfx')) ? read('cj-gfx') : 'auto';
 let s = read(SAVE) || G.fresh(), scene, busy = false, open = null, shown = [0, 0], sound = true;
 
 // ---- team plaques
@@ -73,6 +74,7 @@ $('#tools').onclick = e => {
   const b = e.target.closest('button'); if (!b || busy) return; const d = b.dataset.do;
   if (d === 'undo' && G.undo(s)) { scene?.sync(s); draw(); }
   if (d === 'sound') { sound = !sound; setSound(sound); b.textContent = sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sound); }
+  if (d === 'gfx') { try { localStorage.setItem('cj-gfx', JSON.stringify(MODES[(MODES.indexOf(mode) + 1) % MODES.length])); } catch { return; } location.reload(); }
   if (d === 'full') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
   if (d === 'new') { if (b.dataset.sure) { clearTimeout(sure); delete b.dataset.sure; b.textContent = 'New game'; restart(); } else { b.dataset.sure = 1; b.textContent = 'Erase scores?'; sure = setTimeout(() => { delete b.dataset.sure; b.textContent = 'New game'; }, 3500); } }
 };
@@ -82,7 +84,8 @@ async function enter(slow) { document.body.classList.remove('title'); $('#intro'
 $('#intro').onsubmit = e => { e.preventDefault(); if (s.started) return; wake(); sfx.right(); s.names = [0, 1].map(i => $('#n' + i).value.trim() || `Team ${i + 1}`); s.started = true; enter(true); };
 (async () => {
   await Promise.all([document.fonts.load('40px "Rozha One"'), document.fonts.load('20px "Instrument Sans"')]).catch(() => {});
-  try { scene = createScene($('#stage'), { categories: CATEGORIES, calm }); scene.onresize = layout; scene.start(); scene.sync(s); } catch (err) {
+  $('[data-do=gfx]').textContent = 'Graphics: ' + mode;
+  try { if (mode === 'plain') throw new Error('plain board chosen'); scene = createScene($('#stage'), { categories: CATEGORIES, calm, mode }); scene.onresize = layout; scene.start(); scene.sync(s); } catch (err) {
     console.warn('No 3D here, using the plain board.', err); scene = null; document.body.classList.add('flat'); const P = ['#a81524', '#0f6a4b', '#1d3a86', '#8a6420'];
     document.querySelectorAll('#grid button').forEach(b => { const [c, r] = b.dataset.k.split('-'); b.textContent = '$' + VALUES[r]; b.style.setProperty('--p', P[c]); });
     CATEGORIES.forEach((k, c) => { const h = document.createElement('div'); h.className = 'h'; h.textContent = k.name; h.style.cssText = `left:${20 + c * 15}vw;top:6vh;width:14.5vw;height:12vh`; $('#grid').append(h); }); addEventListener('resize', layout);
