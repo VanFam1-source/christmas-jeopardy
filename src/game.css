@@ -1,0 +1,77 @@
+@font-face { font-family: "Rozha One"; src: url(fonts/rozha-one-latin-400-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Instrument Sans"; src: url(fonts/instrument-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 400 700; font-display: block; }
+:root { color-scheme: dark; --cream: #fbf1d9; --gold: #f0c86a; --ruby: #c2142a; --ink: #35100f; --t: #ff6b78; --u: min(1vw, 1.78vh); }
+.t0 { --t: #ff7a85; --deep: #b01226; } .t1 { --t: #7fc6ff; --deep: #1766b8; }
+* { box-sizing: border-box; min-width: 0; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #081230; }
+body { color: var(--cream); font: 500 18px/1.4 "Instrument Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+button, input { font: inherit; color: inherit; } button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgb(3 7 22 / .55)); }
+
+#intro { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: max(5vh, 20px) 24px; text-align: center; transition: opacity .5s, transform .9s cubic-bezier(.5, 0, .9, .5); }
+#intro.off { opacity: 0; transform: translateY(-14vh); pointer-events: none; }
+h1 { font: 400 clamp(60px, min(13.5vw, 23vh), 260px)/.86 "Rozha One", serif; letter-spacing: -.015em; background: linear-gradient(#fff8e2 12%, #f5cf78 48%, #cf9235 56%, #ffe6a8 92%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 .03em .02em rgb(40 14 0 / .7)) drop-shadow(0 0 .25em rgb(255 190 90 / .28)); padding: .06em .08em .12em; }
+.names { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 28px; margin-top: 2.5vh; }
+.names label { display: block; text-align: left; color: var(--t); }
+.names input { display: block; width: min(300px, 80vw); margin-top: 4px; padding: 11px 16px; font-size: 22px; color: var(--cream); background: rgb(6 13 38 / .72); border: 2px solid var(--t); border-radius: 6px; user-select: text; -webkit-user-select: text; }
+.names input::placeholder { color: rgb(251 241 217 / .7); }
+.go { margin-top: 3.2vh; padding: 14px 36px 15px; font-size: 24px; font-weight: 600; color: #3a1503; background: linear-gradient(#ffe7a9, #e9b04c); border-radius: 6px; box-shadow: 0 3px 0 #8d5b17, 0 12px 30px rgb(0 0 0 / .4); transition: transform .15s, box-shadow .15s, filter .15s; }
+.go:hover { filter: brightness(1.07); transform: translateY(-1px); } .go:active { transform: translateY(3px); box-shadow: 0 0 0 #8d5b17; }
+
+#game { opacity: 0; transition: opacity .6s; } #game.on { opacity: 1; }
+#grid button { position: fixed; border-radius: 4px; } #grid button:disabled { cursor: default; }
+#grid button:focus-visible { outline-offset: -3px; }
+.team { position: fixed; z-index: 2; bottom: calc(var(--u) * 1.6); width: calc(var(--u) * 15.6); padding: calc(var(--u) * .9) calc(var(--u) * .8) calc(var(--u) * .8); text-align: center; background: linear-gradient(rgb(9 45 35 / .93), rgb(5 28 22 / .95)); border: 2px solid rgb(217 165 72 / .55); border-radius: calc(var(--u) * .5); box-shadow: 0 1vh 4vh rgb(0 0 0 / .45); transition: border-color .4s, box-shadow .4s; }
+.team.t0 { left: calc(50vw - 29.6 * var(--u) - 15.6 * var(--u) - 1.4 * var(--u)); left: max(1vw, calc(50vw - 47.8 * var(--u))); } .team.t1 { right: max(1vw, calc(50vw - 47.8 * var(--u))); }
+.team.playing { border-color: var(--t); box-shadow: 0 0 0 2px var(--t), 0 0 calc(var(--u) * 3) color-mix(in srgb, var(--t) 45%, transparent); }
+.team input { width: 100%; padding: 0; text-align: center; font-size: max(15px, calc(var(--u) * 1.5)); font-weight: 600; color: var(--t); background: none; border: 0; border-radius: 3px; text-overflow: ellipsis; user-select: text; -webkit-user-select: text; }
+.team .pts { display: flex; align-items: center; justify-content: space-between; }
+.team output { font: 400 max(30px, calc(var(--u) * 4.1))/1.15 "Rozha One", serif; font-variant-numeric: lining-nums; }
+.team .pts button { width: max(26px, calc(var(--u) * 2)); height: max(34px, calc(var(--u) * 2.6)); font-size: max(18px, calc(var(--u) * 1.6)); line-height: 1; opacity: .5; border-radius: 4px; } .team .pts button:hover, .team .pts button:focus-visible { opacity: 1; background: rgb(255 255 255 / .1); }
+.team .n { font-size: max(13px, calc(var(--u) * 1.1)); color: rgb(251 241 217 / .82); }
+.team .turn { margin-top: calc(var(--u) * .5); width: 100%; padding: calc(var(--u) * .45) 0; font-size: max(13px, calc(var(--u) * 1.15)); font-weight: 600; border-radius: 4px; color: rgb(251 241 217 / .8); background: rgb(255 255 255 / .07); }
+.team .turn:hover { background: rgb(255 255 255 / .14); } .team.playing .turn { color: #fff; background: var(--deep); cursor: default; }
+.team.bump output { animation: bump .7s; } @keyframes bump { 35% { transform: scale(1.22); color: var(--gold); } }
+#tools { position: fixed; z-index: 2; top: 1.4vh; right: 1vw; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+#tools button { padding: 5px 10px; font-size: max(13px, calc(var(--u) * 1)); color: rgb(251 241 217 / .78); border-radius: 4px; } #tools button:hover { color: #fff; background: rgb(255 255 255 / .12); }
+
+#clue { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; perspective: 2200px; }
+.card { position: relative; width: min(94vw, calc(var(--u) * 61)); height: min(80vh, calc(var(--u) * 41)); transform-style: preserve-3d; transition: transform .75s cubic-bezier(.35, .1, .2, 1.12); animation: pop .55s cubic-bezier(.2, 1.1, .4, 1) both; }
+@keyframes pop { from { opacity: 0; scale: .25; rotate: x 50deg; } }
+.card.flip { transform: rotateY(180deg); }
+#clue.out .card { transition: opacity .3s, scale .3s; opacity: 0; scale: .8; }
+.face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--u) * 2.4) calc(var(--u) * 3); border-radius: calc(var(--u) * .7); backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 3vh 9vh rgb(0 0 0 / .55); }
+.face::before { content: ""; position: absolute; inset: calc(var(--u) * .9); border: 2px solid; border-radius: calc(var(--u) * .3); pointer-events: none; }
+.front { color: var(--ink); background: radial-gradient(ellipse at 50% 35%, #fffaf0, #f6e8ca 75%, #ead5a8); cursor: pointer; } .front::before { border-color: #c49a4a; }
+.back { transform: rotateY(180deg); color: var(--cream); background: radial-gradient(ellipse at 50% 30%, #b3172b, #85091b 75%, #640413); } .back::before { border-color: #e2b45c; }
+.face header { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font: 400 calc(var(--u) * 2.3)/1.1 "Rozha One", serif; }
+.front header { color: #a01325; } .back header { color: var(--gold); }
+#q { flex: 1; display: grid; place-content: center; text-align: center; font: 400 calc(var(--u) * var(--s, 4.6))/1.16 "Rozha One", serif; text-wrap: balance; }
+.reveal { position: relative; align-self: center; padding: calc(var(--u) * .7) calc(var(--u) * 2); font-size: max(16px, calc(var(--u) * 1.5)); font-weight: 600; color: #8d1020; border-radius: 6px; } .reveal:hover { background: rgb(160 19 37 / .1); }
+.ans { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: calc(var(--u) * .9); }
+.small-q { font-size: max(14px, calc(var(--u) * 1.45)); line-height: 1.35; text-wrap: balance; color: #ffdcd2; }
+#a { font: 400 calc(var(--u) * var(--s, 7))/1 "Rozha One", serif; text-wrap: balance; color: #fff3cf; }
+.note { font-size: max(14px, calc(var(--u) * 1.5)); color: #ffdcd2; } .note:empty { display: none; }
+.judge { position: relative; text-align: center; font-size: max(16px, calc(var(--u) * 1.7)); }
+.judge .row { display: flex; justify-content: center; gap: calc(var(--u) * 1.2); margin-top: calc(var(--u) * .8); }
+.judge .row button { min-width: calc(var(--u) * 13); padding: calc(var(--u) * .8) calc(var(--u) * 2); font-weight: 700; border-radius: 6px; } .judge .row button:hover, .steal:hover { filter: brightness(1.12); }
+.yes { color: #3a1503; background: linear-gradient(#ffe7a9, #e9b04c); } .no { background: rgb(40 0 8 / .5); box-shadow: inset 0 0 0 2px rgb(255 220 210 / .55); }
+.steal { margin-top: calc(var(--u) * .6); padding: 6px 14px; font-size: max(14px, calc(var(--u) * 1.3)); color: #ffdcd2; text-decoration: underline; text-underline-offset: 4px; }
+
+#end { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: radial-gradient(ellipse at 50% 50%, rgb(4 9 28 / .82) 20%, rgb(4 9 28 / .25) 75%); animation: fade .8s both; } @keyframes fade { from { opacity: 0; } }
+#won { max-width: 62vw; font: 400 clamp(52px, calc(var(--u) * 9), 220px)/.95 "Rozha One", serif; color: var(--gold); text-wrap: balance; overflow-wrap: anywhere; } #final { margin-top: 2.5vh; font-size: max(20px, calc(var(--u) * 2.2)); }
+
+/* no 3D available: the same buttons become a plain board */
+.flat #stage { display: none; } .flat #grid button { background: var(--p); color: var(--gold); font: 400 5vh "Rozha One", serif; box-shadow: inset 0 0 0 2px rgb(240 200 106 / .5); } .flat #grid button:disabled { background: #0d1a38; color: #51608a; } .flat #grid .h { position: fixed; display: grid; place-items: center; text-align: center; font: 400 3vh/1 "Rozha One", serif; }
+
+@media (max-aspect-ratio: 5/4) {
+  :root { --u: min(1.55vw, 1.2vh); }
+  .team { width: 46vw; bottom: max(1vh, env(safe-area-inset-bottom)); } .team.t0 { left: 2.5vw; } .team.t1 { right: 2.5vw; }
+  #tools { flex-direction: row; left: 0; right: 0; justify-content: center; }
+  .card { height: min(66vh, 130vw); } #won { max-width: 90vw; }
+}
+@media (prefers-reduced-motion: reduce) { .card, #intro, .team output { animation: none !important; transition: opacity .2s; } }

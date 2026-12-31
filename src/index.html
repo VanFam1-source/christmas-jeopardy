@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Jeopardy</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Two teams, twenty wrapped clues.">
+<meta name="theme-color" content="#081230">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='10' width='26' height='19' rx='2' fill='%23a81524'/%3E%3Cpath d='M13 10h6v19h-6zM16 10C10 9 7 7 8 4s6-1 8 6c2-7 7-9 8-6s-2 5-8 6z' fill='%23f0c86a'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body class="title">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<form id="intro">
+  <h1>Christmas<br>Jeopardy</h1>
+  <div class="names">
+    <label class="t0">First team <input id="n0" maxlength="18" autocomplete="off" placeholder="Team 1"></label>
+    <label class="t1">Second team <input id="n1" maxlength="18" autocomplete="off" placeholder="Team 2"></label>
+  </div>
+  <button class="go" id="start">Start the game</button>
+</form>
+
+<main id="game" hidden>
+  <div id="grid" role="group" aria-label="Clue board"></div>
+  <section class="team t0" data-t="0"></section>
+  <section class="team t1" data-t="1"></section>
+  <nav id="tools" aria-label="Game controls">
+    <button data-do="undo" title="Undo the last score">Undo</button>
+    <button data-do="sound" aria-pressed="true" title="Sound">Sound on</button>
+    <button data-do="full" title="Full screen">Full screen</button>
+    <button data-do="new" title="Start over">New game</button>
+  </nav>
+</main>
+
+<div id="clue" role="dialog" aria-modal="true" aria-labelledby="q" hidden>
+  <div class="card">
+    <div class="face front">
+      <header><span class="cat"></span><span class="val"></span></header>
+      <p id="q"></p>
+      <button class="reveal">Show the answer</button>
+    </div>
+    <div class="face back" inert>
+      <header><span class="cat"></span><span class="val"></span></header>
+      <div class="ans"><p class="small-q"></p><p id="a"></p><p class="note"></p></div>
+      <div class="judge">
+        <p id="ask"></p>
+        <div class="row"><button class="yes"></button><button class="no">No</button></div>
+        <button class="steal"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="end" role="dialog" aria-modal="true" aria-labelledby="won" hidden><h2 id="won"></h2><p id="final"></p><button class="go" id="again">Play again</button></div>
+<p id="live" class="sr" aria-live="polite"></p>
+<script>/*JS*/</script>
+</body>
+</html>
