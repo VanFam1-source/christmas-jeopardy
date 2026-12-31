@@ -41,12 +41,13 @@ function snowRidge(len, depth, h, seed) {
 function starGeometry(r) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .45 : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: .06, bevelEnabled: true, bevelThickness: .09, bevelSize: .05, bevelSegments: 3 }); g.center(); return g; }
 
 // Graphics cost levels. 0 full: bloom, soft edges, shadows. 1: same at normal sharpness. 2: no bloom.
+// Medium is the full look (level 1) drawn at 810 lines, for consoles and TVs that can't hold full size.
 // 3: no shadows, 720 lines, simpler materials and trees. 4: 540 lines. TVs start at 3.
 const CAP = [0, 0, 900, 720, 540];
 export function createScene(el, { categories, calm, mode = 'auto', onlost }) {
   const ua = navigator.userAgent, TV = /Xbox|PlayStation|Nintendo|Tizen|SMART-TV|SmartTV|Web0S|WebOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|Roku|VIDAA/i.test(ua), phone = /Android|iPhone|iPad|Mobile/i.test(ua);
   const q = new URLSearchParams(location.search).get('q');
-  let level = q === 'low' ? 4 : mode === 'high' ? 0 : mode === 'lite' ? 3 : TV ? 3 : phone ? 1 : 0, locked = mode !== 'auto' || q === 'low';
+  let level = q === 'low' ? 4 : mode === 'high' ? 0 : mode === 'medium' ? 1 : mode === 'lite' ? 3 : TV ? 3 : phone ? 1 : 0, locked = mode !== 'auto' || q === 'low';
   const low = level >= 3; // decided once: what gets built
   const Phys = low ? class extends THREE.MeshStandardMaterial { constructor(o) { const { clearcoat, clearcoatRoughness, sheen, sheenRoughness, ...r } = o; super(r); } } : THREE.MeshPhysicalMaterial;
   const renderer = new THREE.WebGLRenderer({ canvas: el, antialias: !low, powerPreference: 'high-performance' });
@@ -167,7 +168,7 @@ export function createScene(el, { categories, calm, mode = 'auto', onlost }) {
   }
   function resize() {
     vw = innerWidth; vh = innerHeight; const a = vw / vh; view.wide = a >= 1.25; view.half = view.wide ? Math.max(5.32, 9.55 / a) : Math.max(5.6, 6.35 / a); view.y = view.wide ? 5.03 + (view.half - 5.32) * .25 : 5.1 - (view.half - 5.4) * .32;
-    scene.fog.near = DIST(view.half) + 7; scene.fog.far = DIST(view.half) + 49; camera.aspect = a; camera.updateProjectionMatrix(); dpr = Math.min(devicePixelRatio || 1, level ? 1 : 2); if (CAP[level]) dpr = Math.min(dpr, CAP[level] / vh); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); if (level < 2) { composer.setPixelRatio(dpr); composer.setSize(vw, vh); } snowU.px.value = vh * dpr / Math.tan(12 * Math.PI / 180) * .6; place();
+    scene.fog.near = DIST(view.half) + 7; scene.fog.far = DIST(view.half) + 49; camera.aspect = a; camera.updateProjectionMatrix(); dpr = Math.min(devicePixelRatio || 1, level ? 1 : 2); const cap = mode === 'medium' ? 810 : CAP[level]; if (cap) dpr = Math.min(dpr, cap / vh); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); if (level < 2) { composer.setPixelRatio(dpr); composer.setSize(vw, vh); } snowU.px.value = vh * dpr / Math.tan(12 * Math.PI / 180) * .6; place();
   }
   addEventListener('resize', () => { resize(); api.onresize?.(); }); addEventListener('pointermove', e => { mouse.x = e.clientX / vw * 2 - 1; mouse.y = -(e.clientY / vh * 2 - 1); });
 

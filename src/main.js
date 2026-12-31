@@ -5,7 +5,7 @@ import { sfx, wake, setSound } from './sound.js';
 const $ = s => document.querySelector(s), SAVE = 'christmas-jeopardy-1', wait = ms => new Promise(r => setTimeout(r, ms));
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, money = n => (n < 0 ? '−$' : '$') + Math.abs(n).toLocaleString('en-US');
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, save = () => { try { localStorage.setItem(SAVE, JSON.stringify(s)); } catch { /* private window */ } };
-const MODES = ['auto', 'lite', 'plain', 'high'], mode = MODES.includes(read('cj-gfx')) ? read('cj-gfx') : 'auto';
+const MODES = ['auto', 'plain', 'lite', 'medium', 'high'], mode = MODES.includes(read('cj-gfx')) ? read('cj-gfx') : 'auto';
 let s = read(SAVE) || G.fresh(), scene, busy = false, open = null, shown = [0, 0], sound = true;
 
 // ---- team plaques
