@@ -108,7 +108,7 @@ $('#intro').onsubmit = e => { e.preventDefault(); if (s.started) return; wake();
 (async () => {
   await Promise.all([document.fonts.load('40px "Rozha One"'), document.fonts.load('20px "Instrument Sans"')]).catch(() => {});
   $('[data-do=gfx]').textContent = 'Graphics: ' + mode;
-  try { if (mode === 'plain') throw new Error('plain board chosen'); scene = createScene($('#stage'), { categories: CATEGORIES, calm, mode }); scene.onresize = layout; scene.start(); scene.sync(s); } catch (err) {
+  try { if (mode === 'plain') throw new Error('plain board chosen'); scene = createScene($('#stage'), { categories: CATEGORIES, calm, mode, onlost: lvl => { try { localStorage.setItem('cj-gfx', JSON.stringify(lvl < 3 ? 'lite' : 'plain')); } catch { return; } location.reload(); } }); scene.onresize = layout; scene.start(); scene.sync(s); } catch (err) {
     console.warn('No 3D here, using the plain board.', err); scene = null; document.body.classList.add('flat'); const P = ['#a81524', '#0f6a4b', '#1d3a86', '#8a6420'];
     document.querySelectorAll('#grid button').forEach(b => { const [c, r] = b.dataset.k.split('-'); b.textContent = '$' + VALUES[r]; b.style.setProperty('--p', P[c]); });
     CATEGORIES.forEach((k, c) => { const h = document.createElement('div'); h.className = 'h'; h.textContent = k.name; h.style.cssText = `left:${20 + c * 15}vw;top:6vh;width:14.5vw;height:12vh`; $('#grid').append(h); }); addEventListener('resize', layout);

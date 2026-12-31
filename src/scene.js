@@ -43,8 +43,8 @@ function starGeometry(r) { const s = new THREE.Shape(); for (let i = 0; i < 10; 
 // Graphics cost levels. 0 full: bloom, soft edges, shadows. 1: same at normal sharpness. 2: no bloom.
 // 3: no shadows, 720 lines, simpler materials and trees. 4: 540 lines. TVs start at 3.
 const CAP = [0, 0, 900, 720, 540];
-export function createScene(el, { categories, calm, mode = 'auto' }) {
-  const ua = navigator.userAgent, TV = /Tizen|SMART-TV|SmartTV|Web0S|WebOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|Roku|VIDAA/i.test(ua), phone = /Android|iPhone|iPad|Mobile/i.test(ua);
+export function createScene(el, { categories, calm, mode = 'auto', onlost }) {
+  const ua = navigator.userAgent, TV = /Xbox|PlayStation|Nintendo|Tizen|SMART-TV|SmartTV|Web0S|WebOS|NetCast|HbbTV|BRAVIA|GoogleTV|Android TV|AFT[A-Z]|CrKey|Roku|VIDAA/i.test(ua), phone = /Android|iPhone|iPad|Mobile/i.test(ua);
   const q = new URLSearchParams(location.search).get('q');
   let level = q === 'low' ? 4 : mode === 'high' ? 0 : mode === 'lite' ? 3 : TV ? 3 : phone ? 1 : 0, locked = mode !== 'auto' || q === 'low';
   const low = level >= 3; // decided once: what gets built
@@ -171,6 +171,8 @@ export function createScene(el, { categories, calm, mode = 'auto' }) {
   }
   addEventListener('resize', () => { resize(); api.onresize?.(); }); addEventListener('pointermove', e => { mouse.x = e.clientX / vw * 2 - 1; mouse.y = -(e.clientY / vh * 2 - 1); });
 
+  // the device dropped the 3D picture (too heavy for it): hand over so the page can come back lighter
+  el.addEventListener('webglcontextlost', e => { e.preventDefault(); running = false; if (onlost) onlost(level); });
   let last = performance.now(), acc = 0, cnt = 0, skip = 2, running = true;
   function frame(now) {
     if (!running) return; requestAnimationFrame(frame); const real = (now - last) / 1000, dt = Math.min(real, .05); last = now; snowU.t.value += dt * (calm ? .3 : 1); const t = snowU.t.value;
