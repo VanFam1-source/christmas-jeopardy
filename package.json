@@ -1,3 +1,3 @@
 { "name": "christmas-jeopardy", "private": true, "type": "module",
-  "scripts": { "build": "node tools/build.mjs", "test": "node tests/state-test.js && node tests/play-test.js" },
+  "scripts": { "build": "node tools/build.mjs", "test": "node tests/state-test.js && node tests/keys-test.js && FLAT=1 node tests/play-test.js && ROUNDS=2 node tests/play-test.js" },
   "devDependencies": { "esbuild": "^0.28.0", "three": "0.188.0" } }
