@@ -12,6 +12,7 @@ import { VALUES } from './clues.js';
 const COLS = 4, ROWS = 5, PX = 2.72, PY = 1.5, NW = 2.58, NH = 1.37, BASE = .3, DEPTH = 1.5;
 const W = COLS * PX + .14, TOP = BASE + ROWS * PY + .14;
 const TEAM = [new THREE.Color('#ff2a3c'), new THREE.Color('#4fb4ff')];
+const BULB = [new THREE.Color('#ff4a4a'), new THREE.Color('#5cb8ff')];
 const TEAM_GLASS = ['#c20d22', '#1c78d4'];
 const cx = c => (c - (COLS - 1) / 2) * PX, cy = r => BASE + .07 + (ROWS - 1 - r + .5) * PY;
 const ease = { out: t => 1 - (1 - t) ** 3, inOut: t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, back: t => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2 };
@@ -65,8 +66,8 @@ export function createScene(el, { categories, calm }) {
   const glowT = T.glow();
   const sprite = (color, s, x, y, z, o = 1) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, color, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.scale.setScalar(s); m.position.set(x, y, z); scene.add(m); return m; };
   const moon = new THREE.Mesh(new THREE.CircleGeometry(1.7, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fdf3dc').multiplyScalar(1.5), fog: false })); moon.position.set(19, 43, -60); scene.add(moon); sprite('#8fb0ff', 22, 19, 43, -59.5, .4);
-  { const g = new THREE.PlaneGeometry(130, 80, 130, 70); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), far = THREE.MathUtils.smoothstep(-z, 4, 34); p.setY(i, Math.sin(x * .5 + z * .3) * .1 + Math.sin(x * 1.3 - z * .8) * .04 + far * (1.2 + Math.sin(x * .13) * 1.1)); } g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#c3d4f0', roughness: .92 })); m.position.set(0, 0, -18); m.receiveShadow = true; scene.add(m); }
+  { const g = new THREE.PlaneGeometry(130, 140, 130, 120); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i) + 30, far = THREE.MathUtils.smoothstep(-p.getZ(i) - 12, 22, 52); p.setY(i, Math.sin(x * .5 + z * .3) * .1 + Math.sin(x * 1.3 - z * .8) * .04 + far * (1.2 + Math.sin(x * .13) * 1.1)); } g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#c3d4f0', roughness: .92 })); m.position.set(0, 0, 12); m.receiveShadow = true; scene.add(m); }
 
   // ---- cabinet
   const lac = T.lacquer(); const green = new THREE.MeshStandardMaterial({ color: '#063a2e', roughness: .5, roughnessMap: lac, bumpMap: lac, bumpScale: .6, metalness: .05 });
@@ -121,15 +122,15 @@ export function createScene(el, { categories, calm }) {
   const firs = [{ x: -8.05, z: -.9, h: 8.2, r: 2.15, n: 1150 }, { x: 8.05, z: -.9, h: 8.2, r: 2.15, n: 1150 }, ...far.map(([x, z, h]) => ({ x, z, h, r: h * .27, n: low ? 160 : 420, far: true }))];
   { const total = firs.reduce((a, f) => a + f.n, 0), im = new THREE.InstancedMesh(branchG, firMat, total), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), s = new THREE.Vector3(), RR = T.rng(5); let k = 0;
     for (const f of firs) { for (let i = 0; i < f.n; i++) { const t = 1 - Math.sqrt(1 - i / f.n * .985), y = .35 + t * f.h, rad = f.r * (1 - t) ** .88 + .1, len = rad * (.8 + RR() * .4) + (f.far ? .25 : .14); e.set(0, i * 2.39996 + RR() * .4, -.12 - RR() * .3 + t * .75); q.setFromEuler(e); v.set(f.x, y, f.z); s.set(len, Math.max(.7, len * .9), Math.max(.75, len * .95)); im.setMatrixAt(k, M.compose(v, q, s)); const sh = f.far ? .5 + RR() * .25 : 1 + RR() * .4; im.setColorAt(k++, C.setRGB(sh, sh, sh * 1.04)); }
-      const core = new THREE.Mesh(new THREE.ConeGeometry(f.r * .5, f.h * .93, 12), new THREE.MeshStandardMaterial({ color: '#06140f', roughness: 1 })); core.position.set(f.x, .3 + f.h * .465, f.z); scene.add(core); }
+      const core = new THREE.Mesh(new THREE.ConeGeometry(f.r * .5, f.h * .93, 12), new THREE.MeshStandardMaterial({ color: '#1d4034', roughness: 1 })); core.position.set(f.x, .3 + f.h * .465, f.z); scene.add(core); }
     im.frustumCulled = false; im.receiveShadow = !low; scene.add(im); }
   const LIT = 130, trees = [0, 1].map(t => {
-    const f = firs[t], m = new THREE.InstancedMesh(new THREE.SphereGeometry(.06, 10, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), LIT), RR = T.rng(11 + t);
-    for (let i = 0; i < LIT; i++) { const k = 1 - Math.sqrt(1 - i / LIT * .97), y = .75 + k * (f.h - .55), a = Math.PI / 2 + Math.sin(i * 2.4) * 1.75 + (RR() - .5) * .3, rad = (f.r * (1 - k) ** .88 + .12) * 1.03; m.setMatrixAt(i, M.makeTranslation(f.x + Math.cos(a) * rad, y - rad * .12, f.z + Math.sin(a) * rad)); m.setColorAt(i, C.set('#0b0f18')); } scene.add(m);
+    const f = firs[t], at = [], m = new THREE.InstancedMesh(new THREE.SphereGeometry(.075, 10, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), LIT), RR = T.rng(11 + t);
+    for (let i = 0; i < LIT; i++) { const k = .25 + .73 * (1 - Math.sqrt(1 - i / LIT)), y = .75 + k * (f.h - .7), a = Math.PI / 2 + Math.sin(i * 2.4) * 1.5 + (RR() - .5) * .3, rad = (f.r * (1 - k) ** .88 + .12) * 1.16; at.push([f.x + Math.cos(a) * rad, y - rad * .12, f.z + Math.sin(a) * rad]); m.setColorAt(i, C.set('#fff')); } m.frustumCulled = false; scene.add(m);
     const bm = [new THREE.MeshPhysicalMaterial({ color: TEAM_GLASS[t], metalness: .6, roughness: .14, clearcoat: 1, envMapIntensity: 1.5 }), brass]; for (let i = 0; i < 26; i++) { const k = 1 - Math.sqrt(1 - (i + .4) / 26 * .93), a = Math.PI / 2 + Math.sin(i * 4.1 + t) * 1.5, rad = f.r * (1 - k) ** .88 + .08, b = new THREE.Mesh(new THREE.SphereGeometry(.13 + RR() * .06, 20, 14), bm[i % 3 === 2 ? 1 : 0]); b.position.set(f.x + Math.cos(a) * rad, .7 + k * (f.h - .7) - rad * .16, f.z + Math.sin(a) * rad); scene.add(b); }
     const star = new THREE.Mesh(starGeometry(.42), new THREE.MeshStandardMaterial({ color: '#e0ac4c', metalness: .9, roughness: .3, emissive: '#ffcf70', emissiveIntensity: .12 })); star.position.set(f.x, f.h - .1, f.z + .25); scene.add(star);
     const lamp = new THREE.PointLight(TEAM[t], 0, 9, 1.6); lamp.position.set(f.x, 3.2, 3.2); scene.add(lamp);
-    return { m, star, lamp, halo: sprite(TEAM[t], 5, f.x, f.h - .1, f.z + .6, 0), frac: 0, to: 0, starTo: .12, pulse: 0 };
+    return { m, at, star, lamp, halo: sprite(TEAM[t], 5, f.x, f.h - .1, f.z + .6, 0), frac: 0, to: 0, starTo: .12, pulse: 0 };
   });
 
   // ---- falling snow
@@ -159,7 +160,7 @@ export function createScene(el, { categories, calm }) {
   }
   function resize() {
     vw = innerWidth; vh = innerHeight; const a = vw / vh; view.wide = a >= 1.25; view.half = view.wide ? Math.max(5.32, 9.55 / a) : Math.max(5.6, 6.35 / a); view.y = view.wide ? 5.03 + (view.half - 5.32) * .25 : 5.1 - (view.half - 5.4) * .32;
-    camera.aspect = a; camera.updateProjectionMatrix(); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); composer.setPixelRatio(dpr); composer.setSize(vw, vh); snowU.px.value = vh * dpr / Math.tan(12 * Math.PI / 180) * .6; place();
+    scene.fog.near = DIST(view.half) + 7; scene.fog.far = DIST(view.half) + 49; camera.aspect = a; camera.updateProjectionMatrix(); renderer.setPixelRatio(dpr); renderer.setSize(vw, vh, false); composer.setPixelRatio(dpr); composer.setSize(vw, vh); snowU.px.value = vh * dpr / Math.tan(12 * Math.PI / 180) * .6; place();
   }
   addEventListener('resize', () => { resize(); api.onresize?.(); }); addEventListener('pointermove', e => { mouse.x = e.clientX / vw * 2 - 1; mouse.y = -(e.clientY / vh * 2 - 1); });
 
@@ -174,7 +175,7 @@ export function createScene(el, { categories, calm }) {
     for (const c of cells) {
       c.hover += (c.want - c.hover) * Math.min(1, dt * 11); if (!c.busy) { c.g.position.z = c.home.z + c.hover * .55; c.g.rotation.y = c.home.ry * (1 - c.hover) + c.hover * Math.sin(t * 3) * .035; c.g.rotation.x = -c.hover * .05; }
       c.lit += (c.litTo - c.lit) * Math.min(1, dt * 5); c.back.material.color.setScalar(c.lit + c.hover * .7); if (c.ball.visible) { c.swing *= Math.exp(-dt * .9); c.ball.rotation.z = Math.sin(t * 4.2) * (c.swing + .018); c.ball.rotation.y = t * .3; } }
-    trees.forEach((q, n) => { q.frac += (q.to - q.frac) * Math.min(1, dt * 1.8); q.pulse *= Math.exp(-dt * 1.5); for (let i = 0; i < LIT; i++) { const on = THREE.MathUtils.clamp(q.frac * LIT - i, 0, 1); if (on) C.copy(i % 4 === 3 ? warm : TEAM[n]).multiplyScalar(on * (1.9 + .9 * Math.sin(t * 2 + i * 1.9) + q.pulse * 3)); else C.set('#5d6f8c'); q.m.setColorAt(i, C); } q.m.instanceColor.needsUpdate = true; q.lamp.intensity = q.frac * 40 + q.pulse * 30; const e = q.star.material; e.emissiveIntensity += (q.starTo - e.emissiveIntensity) * Math.min(1, dt * 3); q.star.rotation.y = q.starTo > 1 ? t * .9 : 0; q.halo.material.opacity = Math.min(.9, e.emissiveIntensity * .28); });
+    trees.forEach((q, n) => { q.frac += (q.to - q.frac) * Math.min(1, dt * 1.8); q.pulse *= Math.exp(-dt * 1.5); for (let i = 0; i < LIT; i++) { const on = THREE.MathUtils.clamp(q.frac * LIT - i, 0, 1); if (on) C.copy(i % 4 === 3 ? warm : BULB[n]).multiplyScalar(on * (i % 4 === 3 ? .7 : 1) * (3.2 + 1.3 * Math.sin(t * 2 + i * 1.9) + q.pulse * 4)); q.m.setColorAt(i, C); q.m.setMatrixAt(i, M.makeScale(on, on, on).setPosition(...q.at[i])); } q.m.instanceMatrix.needsUpdate = true; q.m.instanceColor.needsUpdate = true; q.lamp.intensity = q.frac * 40 + q.pulse * 30; const e = q.star.material; e.emissiveIntensity += (q.starTo - e.emissiveIntensity) * Math.min(1, dt * 3); q.star.rotation.y = q.starTo > 1 ? t * .9 : 0; q.halo.material.opacity = Math.min(.9, e.emissiveIntensity * .28); });
     if (burstAge < 6) { burstAge += dt; const g = goldG.attributes.position; sp.forEach((s, i) => { s.v.multiplyScalar(Math.exp(-dt * 1.5)); s.v.y -= dt * 3.4; s.p.addScaledVector(s.v, dt); s.r.x += s.w.x * dt; s.r.y += s.w.y * dt; s.r.z += s.w.z * dt; M.makeRotationFromEuler(s.r).scale(new THREE.Vector3(s.s, s.s, s.s)).setPosition(s.p); shreds.setMatrixAt(i, M); }); shreds.instanceMatrix.needsUpdate = true; gv.forEach((v, i) => { v.multiplyScalar(Math.exp(-dt * 2)); v.y -= dt * 1.2; g.setXYZ(i, g.getX(i) + v.x * dt, g.getY(i) + v.y * dt, g.getZ(i) + v.z * dt); }); g.needsUpdate = true; goldM.opacity = Math.max(0, 1 - burstAge / 1.8); if (burstAge >= 6) shreds.visible = gold.visible = false; }
     composer.render();
   }
@@ -184,8 +185,8 @@ export function createScene(el, { categories, calm }) {
     onresize: null, start() { resize(); requestAnimationFrame(frame); },
     toBoard: (d = 2.6) => tween(d, k => { view.k = k; }), toTitle: () => tween(1.6, k => { view.k = 1 - k; }),
     hover(c, r, on) { at(c, r).want = on ? 1 : 0; },
-    sync(state) { for (const c of cells) { const k = `${c.c}-${c.r}`, used = k in state.cells; c.busy = false; c.g.visible = !used; c.g.position.set(c.home.x, c.home.y, c.home.z); c.g.rotation.set(0, c.home.ry, 0); c.g.scale.setScalar(1); setBall(c, used ? state.cells[k] : -1); c.litTo = used ? (state.cells[k] < 0 ? .1 : .42) : 1; } this.scores(state); },
-    scores(state) { trees.forEach((q, i) => { const to = THREE.MathUtils.clamp(state.scores[i] / 3000, 0, 1); if (to > q.to) q.pulse = 1; q.to = to; }); },
+    sync(state) { for (const c of cells) { const k = `${c.c}-${c.r}`, used = k in state.cells; c.busy = false; c.g.visible = !used; c.g.position.set(c.home.x, c.home.y, c.home.z); c.g.rotation.set(0, c.home.ry, 0); c.g.scale.setScalar(1); setBall(c, used ? state.cells[k] : -1); c.litTo = used ? (state.cells[k] < 0 ? .1 : .42) : 1; } this.scores(state); if (!this.synced) { this.synced = true; trees.forEach(q => { q.frac = q.to; q.pulse = 0; }); } },
+    scores(state) { trees.forEach((q, i) => { const to = THREE.MathUtils.clamp(state.scores[i] / 2500, 0, 1); if (to > q.to) q.pulse = 1; q.to = to; }); },
     stars(w) { trees.forEach((q, i) => { q.starTo = w === i ? 3.2 : .12; }); },
     rect(c, r) { place(1, false); const v = new THREE.Vector3(), p = (x, y) => { v.set(x, y, .6).project(camera); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vh]; }, [x0, y0] = p(cx(c) - NW / 2, cy(r) + NH / 2), [x1, y1] = p(cx(c) + NW / 2, cy(r) - NH / 2); place(); return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; },
     async open(c, r) {

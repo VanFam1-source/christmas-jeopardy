@@ -25,7 +25,7 @@ function draw() {
   $('[data-do=undo]').disabled = !s.history.length; $('[data-do=undo]').style.opacity = s.history.length ? '' : .4; scene?.scores(s); save();
 }
 function count(el, t) {
-  const out = el.querySelector('output'), from = shown[t], to = s.scores[t]; shown[t] = to; if (from === to) { out.textContent = money(to); return; }
+  const out = el.querySelector('output'), from = shown[t], to = s.scores[t]; shown[t] = to; out.classList.toggle('long', Math.abs(to) > 999); if (from === to) { out.textContent = money(to); return; }
   if (to > from) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   const t0 = performance.now(), step = () => { if (shown[t] !== to) return; const k = Math.min(1, (performance.now() - t0) / 700); out.textContent = money(Math.round((from + (to - from) * k) / 10) * 10); if (k < 1) requestAnimationFrame(step); else out.textContent = money(to); }; step();
 }
